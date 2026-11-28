@@ -129,9 +129,6 @@ function modHandler.getPluginRoots(startFolder, modFolderName)
 
         if modHandler.isIsolatedPluginWhitelisted(modFolderName)
             or not modHandler.hasIsolatedCategory(modFolderName, startFolder) then
-            pcall(logging.log, "INFO", string.format("[diag] pluginRoots.fallback folder=%s category=%s",
-                tostring(modFolderName), tostring(startFolder)), nil, true)
-
             for _, folderName in ipairs(modHandler.pluginFolderNames) do
                 table.insert(roots, folderName)
             end
@@ -533,9 +530,6 @@ function modHandler.requireFromPlugin(lib, modName)
             "[plugins] failed to require '%s' (mod: %s); using safe stub",
             tostring(requireName), tostring(modName)))
     end
-
-    pcall(logging.log, "INFO", string.format("[diag] plugin.requireStub requireName=%s mod=%s",
-        tostring(requireName), tostring(modName)), nil, true)
 
     return safeStub
 end

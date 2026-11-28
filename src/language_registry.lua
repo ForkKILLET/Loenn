@@ -102,8 +102,6 @@ function languageRegistry.setFallbackLanguage(name)
         local ok, logging = pcall(require, "logging")
 
         if ok then
-            pcall(logging.log, "INFO", string.format("[diag] language.setFallback name=%s exists=%s",
-                tostring(name), tostring(languageRegistry.fallbackLanguage ~= nil)), nil, true)
         end
     end
 end

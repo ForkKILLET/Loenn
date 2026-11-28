@@ -61,19 +61,12 @@ local function openCelesteWiki()
 end
 
 local function saveMapImage()
-    pcall(logging.log, "INFO", "[diag] mapImage.dialogOpen", nil, true)
-
     filesystem.saveDialog(loadedState.filename, "png", function(filename)
         if not filename then
-            pcall(logging.log, "INFO", "[diag] mapImage.dialogCancelled", nil, true)
-
             return
         end
 
         local saved, reason = mapImageGenerator.saveMapImage(filename)
-
-        pcall(logging.log, "INFO", string.format("[diag] mapImage.dialogResult saved=%s reason=%s file=%s",
-            tostring(saved), tostring(reason), tostring(filename)), nil, true)
 
         if not saved then
             local language = languageRegistry.getLanguage()

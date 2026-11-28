@@ -439,7 +439,7 @@ local function handlerDeprecationWarning(name)
 
     local message = string.format("The spike handler '%s' is not using the options table version of createEntityHandler. The old argument based version is now deprecated, as it is not flexible.", name)
 
-    logging.warning(message)
+    logging.debug(message)
 
     handlerShownMessageFor[name] = true
 end

@@ -66,8 +66,6 @@ function startupScene:firstEnter()
         local ok, logging = pcall(require, "logging")
 
         if ok then
-            pcall(logging.log, "INFO", string.format("[diag] language.startup current=%s fallback=en_gb",
-                tostring(configs.general.language)), nil, true)
         end
     end
 
