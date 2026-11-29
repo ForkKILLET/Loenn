@@ -1345,6 +1345,8 @@ function celesteRender.drawRooms(rooms, state, selectedItem, selectedItemType)
     end
 end
 
+local warnedMissingScreenTextSize = {}
+
 -- Screen-space text rendering for the smooth TTF option. The label is positioned from its room
 -- coordinates, but the font is rasterized at the final screen size instead of being drawn through
 -- the viewport transform or into a room canvas.
@@ -1391,9 +1393,15 @@ local function drawScreenText(drawable, room, viewport)
         drawable.height
 
     if not drawWidth or not drawHeight then
-        logging.warning(string.format(
-            "[drawScreenText] drawable without size: type=%s text=%s",
-            tostring(drawable._type), tostring(drawable.text)))
+        local warningKey = tostring(drawable._type) .. "|" .. tostring(drawable.text)
+
+        if not warnedMissingScreenTextSize[warningKey] then
+            warnedMissingScreenTextSize[warningKey] = true
+
+            logging.warning(string.format(
+                "[drawScreenText] drawable without size: type=%s text=%s",
+                tostring(drawable._type), tostring(drawable.text)))
+        end
 
         drawWidth = drawWidth or layoutFont:getWidth(utils.trim(drawable.text or "")) * layoutFontSize
         drawHeight = drawHeight or layoutFont:getHeight() * layoutFontSize
