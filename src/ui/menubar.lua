@@ -413,26 +413,31 @@ menubar.menubar = {
             selectionTool.deselect()
         end)},
         {},
-        {"item_area_flip_horizontal", withSelectionTool(function(selectionTool)
-            selectionTool.flipSelectionAreaHorizontal()
-        end)},
-        {"item_area_flip_vertical", withSelectionTool(function(selectionTool)
-            selectionTool.flipSelectionAreaVertical()
-        end)},
+        {"transform", {
+            {"item_area_flip_horizontal", withSelectionTool(function(selectionTool)
+                selectionTool.flipSelectionAreaHorizontal()
+            end)},
+            {"item_area_flip_vertical", withSelectionTool(function(selectionTool)
+                selectionTool.flipSelectionAreaVertical()
+            end)},
+            {},
+            {"item_flip_horizontal", selectionKeyAction("handleItemFlipKeys", "itemFlipHorizontal")},
+            {"item_flip_vertical", selectionKeyAction("handleItemFlipKeys", "itemFlipVertical")},
+            {"item_rotate_left", selectionKeyAction("handleItemRotateKeys", "itemRotateLeft")},
+            {"item_rotate_right", selectionKeyAction("handleItemRotateKeys", "itemRotateRight")},
+            {},
+            {"item_add_node", selectionKeyAction("handleNodeAddKey", "itemAddNode")},
+            {"item_delete", selectionKeyAction("handleItemDeletionKey", "itemDelete")},
+            {},
+            {"decal_to_foreground", selectionKeyAction("handleDecalLayerKeys", "decalToForeground")},
+            {"decal_to_background", selectionKeyAction("handleDecalLayerKeys", "decalToBackground")},
+        }},
         {},
-        {"item_flip_horizontal", selectionKeyAction("handleItemFlipKeys", "itemFlipHorizontal")},
-        {"item_flip_vertical", selectionKeyAction("handleItemFlipKeys", "itemFlipVertical")},
-        {"item_rotate_left", selectionKeyAction("handleItemRotateKeys", "itemRotateLeft")},
-        {"item_rotate_right", selectionKeyAction("handleItemRotateKeys", "itemRotateRight")},
-        {"item_add_node", selectionKeyAction("handleNodeAddKey", "itemAddNode")},
-        {"item_delete", selectionKeyAction("handleItemDeletionKey", "itemDelete")},
-        {},
-        {"decal_to_foreground", selectionKeyAction("handleDecalLayerKeys", "decalToForeground")},
-        {"decal_to_background", selectionKeyAction("handleDecalLayerKeys", "decalToBackground")},
-        {},
-        {"add_room", roomHotkeyUtils.addRoom},
-        {"configure_room", roomHotkeyUtils.configureSelectedRoom},
-        {"delete_room", roomHotkeyUtils.deleteSelectedRoom},
+        {"room", {
+            {"add_room", roomHotkeyUtils.addRoom},
+            {"configure_room", roomHotkeyUtils.configureSelectedRoom},
+            {"delete_room", roomHotkeyUtils.deleteSelectedRoom},
+        }},
         {},
         {"settings", settingsEditor.editSettings},
     }},

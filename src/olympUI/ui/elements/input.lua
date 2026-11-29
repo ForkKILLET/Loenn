@@ -1236,7 +1236,13 @@ uie.add("menuItem", {
     clip = false,
 
     style = {
-        bg = { 0.08, 0.08, 0.08, 0.8 }
+        bg = { 0.08, 0.08, 0.08, 0.8 },
+
+        normalBorder = { 0, 0, 0, 0, 0 },
+        disabledBorder = { 0, 0, 0, 0, 0 },
+        hoveredBorder = { 0, 0, 0, 0, 0 },
+        pressedBorder = { 0, 0, 0, 0, 0 },
+        selectedBorder = { 0, 0, 0, 0, 0 },
     },
 
     init = function(self, text, data)
@@ -1268,7 +1274,14 @@ uie.add("menuItem", {
         end
 
         if not text then
-            return uie.menuItem(""):with({ interactive = -1, height = 2, style = { padding = 0 } }) -- TODO: Divider!
+            return uie.menuItem(""):with({
+                interactive = -1,
+                height = 1,
+                minHeight = 1,
+                maxHeight = 1,
+                autoHeight = false,
+                style = { padding = 0, normalBG = { 0.35, 0.35, 0.35, 0.9 } }
+            }) -- TODO: Divider!
         end
 
         if hint == "hint" then
@@ -1331,7 +1344,7 @@ uie.add("menuItemSubmenu", {
     style = {
         bg = { 0.08, 0.08, 0.08, 0.8 },
         padding = 0,
-        spacing = 1
+        spacing = 0
     },
 
     init = function(self, owner, children)
