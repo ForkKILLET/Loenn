@@ -77,6 +77,14 @@ local fileOwner = {}
 -- to answer getInfo for directory paths without mounting anything.
 local dirSet = {}
 
+-- Directory index: directory -> set of folder mods owning a file in it. Only
+-- consulted when a path is missing from the startup snapshot, because folder
+-- mods can gain files while the editor is running.
+local dirOwners = {}
+
+-- Folder mods only: archives cannot gain files without being remounted.
+local folderModSet = {}
+
 -- Directory index: directory -> set of direct child names. Built on first use
 -- because it is the single biggest part of the index; listing a shared
 -- directory never needs any mod to be mounted.
@@ -170,11 +178,22 @@ local function clearTable(t)
     end
 end
 
-local function addDirectory(rel)
+local function addDirectory(rel, modFolder)
     local directory = pathDirectory(rel)
 
     while true do
         dirSet[directory] = true
+
+        if modFolder then
+            local owners = dirOwners[directory]
+
+            if not owners then
+                owners = {}
+                dirOwners[directory] = owners
+            end
+
+            owners[modFolder] = true
+        end
 
         if directory == "" then
             break
@@ -242,6 +261,7 @@ end
 local function rebuildIndexes()
     clearTable(fileOwner)
     clearTable(dirSet)
+    clearTable(dirOwners)
     clearTable(folderOwners)
 
     dirNames = nil
@@ -263,7 +283,7 @@ local function rebuildIndexes()
                         fileOwner[rel] = modFolder
                     end
 
-                    addDirectory(rel)
+                    addDirectory(rel, modFolder)
 
                     if not modIsZip[modFolder] then
                         addFolderOwner(modFolder, rel)
@@ -289,6 +309,12 @@ function virtualFs.registerMod(modFolder, filenames, isZip)
     mountRoots[modFolder] = root
     modIsZip[modFolder] = isZip or false
 
+    if filenames ~= nil and not isZip then
+        folderModSet[modFolder] = true
+    else
+        folderModSet[modFolder] = nil
+    end
+
     if not modIndex[modFolder] then
         table.insert(modOrder, modFolder)
 
@@ -312,7 +338,7 @@ function virtualFs.registerMod(modFolder, filenames, isZip)
                     fileOwner[rel] = modFolder
                 end
 
-                addDirectory(rel)
+                addDirectory(rel, modFolder)
 
                 if not isZip then
                     addFolderOwner(modFolder, rel)
@@ -375,6 +401,36 @@ function virtualFs.getOwner(path)
     local folderHit = folderOwners[rel:lower()]
 
     return folderHit and folderHit.modFolder or nil
+end
+
+-- The indexes are a snapshot taken when the mods were registered, but folder
+-- mods can gain files while the editor is running (a new tileset XML, a new
+-- tile image). When a path is not in the snapshot, ask the real mounts once.
+-- Archives are skipped: they cannot gain files while they stay mounted.
+local function resolveAddedFile(rel)
+    local owners = dirOwners[pathDirectory(rel)]
+    local candidates = owners or folderModSet
+
+    for _, modFolder in ipairs(modOrder) do
+        if candidates[modFolder] then
+            local root = mountRoots[modFolder]
+
+            if root then
+                local candidate = root .. "/" .. rel
+
+                if raw.getInfo(candidate) then
+                    fileOwner[rel] = modFolder
+                    resolveCache[rel] = candidate
+
+                    virtualFs.stats.resolved = virtualFs.stats.resolved + 1
+
+                    return candidate
+                end
+            end
+        end
+    end
+
+    return nil
 end
 
 -- Returns the "$ModFolder$/..." path that actually contains `path`, or nil.
@@ -445,6 +501,12 @@ function virtualFs.resolve(path)
     -- virtualFs.isDirectory from the directory set instead
     if dirSet[rel] then
         return nil
+    end
+
+    local added = resolveAddedFile(rel)
+
+    if added then
+        return added
     end
 
     resolveCache[rel] = false
