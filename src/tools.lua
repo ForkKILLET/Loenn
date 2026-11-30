@@ -371,12 +371,18 @@ function toolHandler.getMode(name)
     return false
 end
 
-function toolHandler.loadInternalTools(path)
+function toolHandler.loadInternalTools(path, deferSelection)
     path = path or "tools"
 
     toolHandler.loadingInternalTools = true
     pluginLoader.loadPlugins(path, nil, toolHandler.loadTool)
     toolHandler.loadingInternalTools = false
+
+    -- Reloading must wait for external tools, then restore the active tool directly.
+    -- Selecting Selection first overwrites Placement's shared layer persistence.
+    if deferSelection then
+        return
+    end
 
     -- Always start with the selection tool instead of restoring the last used one: loading a
     -- heavy tool first (one with many materials) slows the first map load down and its state

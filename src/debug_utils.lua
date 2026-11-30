@@ -68,10 +68,16 @@ end
 function debugUtils.reloadTools()
     logging.info("Reloading tools")
 
+    local currentToolName = toolHandler.currentToolName
+
     toolHandler.unloadTools()
 
-    toolHandler.loadInternalTools()
+    toolHandler.loadInternalTools(nil, true)
     toolHandler.loadExternalTools()
+
+    if not toolHandler.selectTool(currentToolName) then
+        toolHandler.selectTool("selection")
+    end
 end
 
 function debugUtils.reloadScenes()
