@@ -57,10 +57,9 @@ local function handleDragFinished()
         brushStopX, brushStopY = math.min(brushStopX, roomWidth), math.min(brushStopY, roomHeight)
 
         local width, height = brushStopX - brushStartX + 1, brushStopY - brushStartY + 1
+        local matrix = matrixLib.filled(tool.material, width, height)
 
         if width > 0 and height > 0 then
-            local matrix = matrixLib.filled(tool.material, width, height)
-
             if tool.mode == "line" then
                 for x = 2, width - 1 do
                     for y = 2, height - 1 do

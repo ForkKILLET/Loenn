@@ -55,6 +55,11 @@ tools.bucket.modes.description.currentRoom=Fills the connected tiles of the sele
 tools.bucket.modes.name.allRooms=All Rooms
 tools.bucket.modes.description.allRooms=Fills every tile with the same id in all rooms.
 
+tools.bucket.modes.name.region=Region
+tools.bucket.modes.description.continuous=Change connected tiles in the room.
+tools.bucket.modes.name.room=Whole Room
+tools.bucket.modes.description.room=Fills every tile with the same id in the selected room.
+
 tools.name.rectangle=Rectangle
 
 tools.rectangle.modes.name.fill=Fill
@@ -1471,6 +1476,7 @@ room.attribute.musicAlternative=Alternative Music
 room.attribute.ambience=Ambience
 room.attribute.windPattern=Wind Pattern
 room.attribute.color=Colour
+room.attribute.customColor=Custom Colour
 room.attribute.cameraOffsetX=Camera Offset X
 room.attribute.cameraOffsetY=Camera Offset Y
 
@@ -1497,6 +1503,7 @@ room.description.musicAlternative=Which alternative song should be playing. It i
 room.description.ambience=Which ambience should be playing in the room. Uses previous if left empty.
 room.description.windPattern=The type of wind in the room.
 room.description.color=The colour of the room border. Can also be seen in the game's debug map viewer.\n0 - White\n1 - Red\n2 - Green\n3 - Light Blue\n4 - Dark Blue\n5 - Purple\n6 - Pink
+room.description.customColor=Custom hex colour of the room border. Can also be seen in the game's debug map viewer.\nOverrides colour dropdown when used.
 room.description.cameraOffsetX=Global horizontal offset of camera in room.
 room.description.cameraOffsetY=Global vertical offset of camera in room.
 
