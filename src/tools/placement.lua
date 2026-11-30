@@ -494,6 +494,10 @@ function tool.editorMapLoaded()
     updatePlacements(tool.layer)
 end
 
+function tool.refreshPlacements()
+    updatePlacements(tool.layer, false)
+end
+
 function tool.editorShownDependenciesChanged(layer)
     if layer == tool.layer then
         updatePlacements(tool.layer)
