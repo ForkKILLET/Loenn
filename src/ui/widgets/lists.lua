@@ -648,13 +648,25 @@ function listWidgets.addDraggableHooks(list)
     end
 end
 
+-- How long a second press on the same item still counts as a double click. The presses value
+-- SDL reports follows the operating system's double click speed, which can be seconds apart on
+-- some setups, so a fixed window keeps the double click actions predictable.
+local doubleClickWindow = 0.5
+
 local function prepareItemDoubleClickHook(callback)
+    local lastPressTime
+    local lastPressTarget
+
     return {
         onPress = function(orig, self, x, y, button, isDrag, presses)
             -- presses is not reset when the click target changes, so require the same element to
             -- have been pressed last time instead of relying on keyboard focus.
             local sameTarget = self == ui.lastPressed
-            local doubleClick = presses % 2 == 0
+            local now = love.timer.getTime()
+            local recent = lastPressTarget == self and lastPressTime and (now - lastPressTime) <= doubleClickWindow
+            local doubleClick = presses % 2 == 0 and recent
+
+            lastPressTarget, lastPressTime = self, now
 
             if sameTarget and doubleClick then
                 callback(self, button)
