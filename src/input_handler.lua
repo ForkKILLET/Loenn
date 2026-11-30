@@ -221,6 +221,18 @@ function love.focus(focus)
     windowFocused = focus
 
     sceneHandler.sendEvent("focus", focus)
+
+    if focus then
+        local success, err = pcall(function()
+            require("texture_hot_reload").check()
+        end)
+
+        if not success then
+            local logging = require("logging")
+
+            logging.warning(string.format("[hotreload] check failed: %s", tostring(err)))
+        end
+    end
 end
 
 function love.filedropped(file)
