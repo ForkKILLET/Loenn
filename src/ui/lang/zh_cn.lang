@@ -532,10 +532,8 @@ ui.tools_window.delete_sub_layer=删除组
 ui.tools_window.rename_sub_layer=重命名组
 ui.tools_window.add_first_sub_layer=对象已从基础组移到“%s”。
 ui.tools_window.remove_last_sub_layer=对象已从“%s”移回基础组。
-ui.tools_window.add_defaults=添加默认砖块
-ui.tools_window.add_defaults_description=将所有 Mod（以及 Lönn 自带）的砖块集复制到当前 Mod。
-ui.tools_window.only_keep_used=仅保留已使用的砖
-ui.tools_window.only_keep_used_description=从砖块文件中移除地图未使用的所有砖块集。
+ui.tools_window.add_defaults=刷新砖块列表
+ui.tools_window.add_defaults_description=重新读取砖块文件与贴图，刷新左侧的砖块列表。
 
 ui.notifications.tilesetDefaultsRemoved=已移除 %d 个未使用的砖块集。
 ui.notifications.tilesetDefaultsNothingRemoved=所有砖块集都在使用，没有移除任何内容。

@@ -3091,7 +3091,6 @@ end
 -- thumbnail each row shows in front of its name
 -- Marker material of the "Add Defaults" entry in the tile list
 local addDefaultsMaterial = "__loenn_add_defaults"
-local onlyKeepUsedMaterial = "__loenn_only_keep_used"
 
 -- Source groups of the tilesets that Add Defaults wrote: the rule file keeps them as comments,
 -- which is the only place that information still exists (no displayName is written)
@@ -3315,37 +3314,11 @@ local function getTilesetItems(materials, currentTool, currentLayer, favoritesLo
         sortIndex = 0,
         ancestors = {},
         onPress = function()
-            local layer = toolHandler.getLayer()
-
-            require("tileset_defaults").addDefaults(layer, function()
-                refreshAfterAction(layer)
-            end)
+            refreshAfterAction(toolHandler.getLayer())
         end
     }
 
     table.insert(items, 1, addDefaultsItem)
-
-    -- Entry which removes every tileset the map does not use
-    local onlyKeepUsedItem = {
-        text = tostring(language.ui.tools_window.only_keep_used),
-        textNoMods = "",
-        data = onlyKeepUsedMaterial,
-        indent = 0,
-        tooltip = tostring(language.ui.tools_window.only_keep_used_description),
-        isButton = true,
-        alwaysTop = true,
-        sortIndex = 0.5,
-        ancestors = {},
-        onPress = function()
-            local layer = toolHandler.getLayer()
-
-            require("tileset_defaults").keepUsed(layer, function()
-                refreshAfterAction(layer)
-            end)
-        end
-    }
-
-    table.insert(items, 2, onlyKeepUsedItem)
 
     return items
 end

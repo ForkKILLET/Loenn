@@ -1295,6 +1295,10 @@ function tilesetDefaults.keepUsed(layer, onDone, targetFolder)
     if removed == 0 then
         notifyMessage("tilesetDefaultsNothingRemoved")
 
+        if onDone then
+            onDone()
+        end
+
         return true, 0
     end
 
