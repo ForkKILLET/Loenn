@@ -333,7 +333,7 @@ function atlases.reloadResourceFromFile(resource, filename, name)
     local sprite = spriteLoader.loadExternalSprite(filename)
 
     if sprite then
-        if previous and previous.loadedAt then
+        if previous and previous.loadedAt and not previous.internalFile then
             spriteLoader.removeExternalSprite(previous)
         end
 
