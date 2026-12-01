@@ -1,6 +1,7 @@
 local atlases = require("atlases")
 local logging = require("logging")
 local modHandler = require("mods")
+local spriteLoader = require("sprite_loader")
 
 local textureHotReload = {}
 
@@ -132,27 +133,59 @@ local function prepare(loadedState)
     }
 end
 
-local function discoverAddedImages()
-    local changed, decalsAdded = false, false
+local function refreshResource(resource)
+    local atlas = atlases.gameplay
+    local previous = rawget(atlas, resource)
+
+    if previous and previous.loadedAt and not previous.internalFile then
+        spriteLoader.removeExternalSprite(previous)
+    end
+
+    rawset(atlas, resource, nil)
+
+    -- Resolve through the shared mount after updating its index: another mod may
+    -- still provide the same name, or a removed override may reveal a vanilla sprite.
+    if not atlases.getResource(resource, "Gameplay", atlas) then
+        local vanilla = rawget(atlas, "__vanillaResources")
+
+        rawset(atlas, resource, vanilla and vanilla[resource])
+    end
+end
+
+local function discoverImageChanges()
+    local resources = {}
+    local removed = false
 
     for folder, info in pairs(modHandler.loadedMods) do
-        -- Folder mods can gain files while the editor is running. Their cached PNG lists
-        -- are snapshots, so scan the live mount before deciding whether to invalidate them.
+        -- Cached PNG lists are snapshots. Compare with the live folder mount to
+        -- detect both added and removed files before refreshing the shared resources.
         if not info.zipFile then
             local entries = {}
+            local present = {}
             local folderChanged = false
             local path = folder == state.modFolder and GAMEPLAY_ROOT or GAMEPLAY_ROOT .. "/decals"
+            local prefix = string.format(modHandler.specificModContent, folder) .. "/" .. path .. "/"
 
             collectModEntries(entries, folder, path, false)
 
             for _, entry in ipairs(entries) do
+                present[entry.path] = true
+
                 if addEntry(state.entries, state.signatures, entry) then
                     folderChanged = true
-                    decalsAdded = decalsAdded or entry.resource:sub(1, 7) == "decals/"
+                    resources[entry.resource] = true
+                end
+            end
 
-                    if atlases.reloadResourceFromFile(entry.resource, entry.path, "Gameplay") then
-                        changed = true
-                    end
+            for index = #state.entries, 1, -1 do
+                local entry = state.entries[index]
+
+                if entry.path:sub(1, #prefix) == prefix and not present[entry.path] then
+                    state.signatures[entry.path] = nil
+                    table.remove(state.entries, index)
+                    resources[entry.resource] = true
+                    folderChanged = true
+                    removed = true
                 end
             end
 
@@ -164,7 +197,18 @@ local function discoverAddedImages()
 
     state.total = #state.entries
 
-    return changed, decalsAdded
+    if removed then
+        state.cursor = 1
+    end
+
+    local decalsChanged = false
+
+    for resource in pairs(resources) do
+        refreshResource(resource)
+        decalsChanged = decalsChanged or resource:sub(1, 7) == "decals/"
+    end
+
+    return next(resources) ~= nil, decalsChanged
 end
 
 local function refreshDecals()
@@ -255,11 +299,11 @@ function textureHotReload.check()
     prepare(loadedState)
     ensureReferenced(loadedState)
 
-    local changed, decalsAdded = discoverAddedImages()
+    local changed, decalsChanged = discoverImageChanges()
 
     changed = checkImages() or changed
 
-    if decalsAdded then
+    if decalsChanged then
         refreshDecals()
     end
 
