@@ -41,6 +41,7 @@ function hoverPreview.create()
     local arrowY = 0
     local shown = false
     local currentKey
+    local currentImage, currentQuad, currentLayer
     local imageAreaWidth, imageAreaHeight = 0, 0
     local animation
     local animationElement
@@ -299,15 +300,18 @@ function hoverPreview.create()
         anchorX, anchorY = left or 0, top or 0
         anchorHeight = height or 0
 
-        -- Cheap path: same content as the already shown preview, only the anchors (and therefore
-        -- the position) changed, so the children don't have to be rebuilt
-        if content.key ~= nil and content.key == currentKey and panel.visible then
+        -- A resource can keep its key while hot reload replaces its atlas image/quad.
+        -- Reuse the children only when their drawing references are still current.
+        if content.key ~= nil and content.key == currentKey and panel.visible
+            and content.image == currentImage and content.quad == currentQuad
+            and content.layer == currentLayer then
             shown = true
 
             return
         end
 
         currentKey = content.key
+        currentImage, currentQuad, currentLayer = content.image, content.quad, content.layer
 
         local area = content.area or defaultArea
 
