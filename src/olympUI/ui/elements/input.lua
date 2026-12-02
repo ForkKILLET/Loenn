@@ -1629,7 +1629,9 @@ uie.add("checkbox", {
             layout = function(orig, self)
                 local label = self.parent.label
                 local checkbox = self
-                local height = label.height
+
+                -- Theme/font changes can leave the label's previous height until it is laid out.
+                label:layoutLazy()
                 local heightRounded = math.ceil(label.height / 2) * 2
 
                 orig(self)
@@ -1638,6 +1640,8 @@ uie.add("checkbox", {
                 checkbox.height = heightRounded
                 checkbox.realWidth = heightRounded
                 checkbox.realHeight = heightRounded
+                checkbox.innerWidth = heightRounded
+                checkbox.innerHeight = heightRounded
             end
         })
 
